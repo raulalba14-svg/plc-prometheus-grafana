@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 5s   # cada cuánto pregunta Prometheus a cada equipo
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # La pasarela que lee el PLC por Modbus
+  - job_name: "plc"
+    static_configs:
+      - targets: ["exporter:8000"]

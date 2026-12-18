@@ -1,0 +1,57 @@
+services:
+  plc-sim:
+    build: ./plc-sim
+    container_name: plc-sim
+    ports:
+      - "5020:5020"          # Modbus TCP, por si quieres leerlo con otra herramienta
+    restart: unless-stopped
+
+  exporter:
+    build: ./exporter
+    container_name: exporter
+    environment:
+      PLC_HOST: plc-sim      # dentro de Docker, cada servicio se llama por su nombre
+      PLC_PORT: "5020"
+      MAQUINA: cinta_01
+    ports:
+      - "8000:8000"          # http://localhost:8000/metrics
+    depends_on:
+      - plc-sim
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle        # permite recargar la config sin reiniciar
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro   # carpeta entera: evita el "stale file handle" de Windows
+      - prometheus-data:/prometheus
+    depends_on:
+      - exporter
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_DEFAULT_THEME: dark
+    ports:
+      - "3000:3000"          # http://localhost:3000
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

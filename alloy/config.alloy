@@ -1,0 +1,21 @@
+// Grafana Alloy: recoge las métricas del exporter y las envía a Grafana Cloud.
+// En local, Prometheus "pregunta" (pull). Aquí el agente "empuja" (push) hacia fuera:
+// es como se hace cuando la planta está detrás de un firewall y nadie puede entrar.
+
+prometheus.scrape "plc" {
+  targets         = [{ __address__ = "exporter:8000" }]
+  job_name        = "plc"
+  scrape_interval = "15s"
+  forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+prometheus.remote_write "grafana_cloud" {
+  endpoint {
+    url = sys.env("GRAFANA_CLOUD_PROM_URL")
+
+    basic_auth {
+      username = sys.env("GRAFANA_CLOUD_PROM_USER")
+      password = sys.env("GRAFANA_CLOUD_TOKEN")
+    }
+  }
+}

@@ -52,6 +52,23 @@ services:
       - prometheus
     restart: unless-stopped
 
+  # Solo para la nube: se activa con --profile cloud
+  alloy:
+    image: grafana/alloy:latest
+    container_name: alloy
+    profiles: ["cloud"]
+    command: ["run", "/etc/alloy/config.alloy", "--server.http.listen-addr=0.0.0.0:12345"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./alloy:/etc/alloy:ro
+    ports:
+      - "12345:12345"        # interfaz de Alloy: http://localhost:12345
+    depends_on:
+      - exporter
+    restart: unless-stopped
+
 volumes:
   prometheus-data:
   grafana-data:

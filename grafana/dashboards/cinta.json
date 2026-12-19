@@ -17,12 +17,21 @@
   "templating": {
     "list": [
       {
+        "name": "datasource",
+        "label": "Fuente de datos",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "hide": 0,
+        "refresh": 1
+      },
+      {
         "name": "maquina",
         "label": "Máquina",
         "type": "query",
         "datasource": {
           "type": "prometheus",
-          "uid": "prometheus"
+          "uid": "${datasource}"
         },
         "query": {
           "query": "label_values(plc_cinta_estado, maquina)",
@@ -41,7 +50,7 @@
       "title": "Estado",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 0,
@@ -53,7 +62,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "plc_cinta_estado{maquina=\"$maquina\"}",
           "legendFormat": "",
@@ -116,7 +125,7 @@
       "title": "Fallo activo",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 4,
@@ -128,7 +137,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "plc_cinta_codigo_fallo{maquina=\"$maquina\"}",
           "legendFormat": "",
@@ -196,7 +205,7 @@
       "title": "Disponibilidad 1 h",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 8,
@@ -208,7 +217,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "sum_over_time((plc_cinta_estado{maquina=\"$maquina\"} == bool 1)[1h:5s]) / (sum_over_time((plc_cinta_estado{maquina=\"$maquina\"} == bool 1)[1h:5s]) + sum_over_time((plc_cinta_estado{maquina=\"$maquina\"} == bool 2)[1h:5s])) * 100",
           "legendFormat": "",
@@ -260,7 +269,7 @@
       "title": "Palés / hora",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 12,
@@ -272,7 +281,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "rate(plc_cinta_palets_contador{maquina=\"$maquina\"}[5m]) * 3600",
           "legendFormat": "",
@@ -316,7 +325,7 @@
       "title": "Palés totales",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 16,
@@ -328,7 +337,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "plc_cinta_palets_contador{maquina=\"$maquina\"}",
           "legendFormat": "",
@@ -371,7 +380,7 @@
       "title": "Comunicación PLC",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 20,
@@ -383,7 +392,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "plc_comunicacion_ok{maquina=\"$maquina\"}",
           "legendFormat": "",
@@ -441,7 +450,7 @@
       "title": "Histórico de estados",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 0,
@@ -453,7 +462,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "plc_cinta_estado{maquina=\"$maquina\"}",
           "legendFormat": "Estado",
@@ -526,7 +535,7 @@
       "title": "Velocidad de la cinta (m/min)",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 0,
@@ -538,7 +547,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "plc_cinta_velocidad_m_min{maquina=\"$maquina\"}",
           "legendFormat": "Velocidad",
@@ -585,7 +594,7 @@
       "title": "Temperatura del motor",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 8,
@@ -597,7 +606,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "plc_cinta_temperatura_motor_celsius{maquina=\"$maquina\"}",
           "legendFormat": "Temperatura",
@@ -651,7 +660,7 @@
       "title": "Corriente del motor",
       "datasource": {
         "type": "prometheus",
-        "uid": "prometheus"
+        "uid": "${datasource}"
       },
       "gridPos": {
         "x": 16,
@@ -663,7 +672,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "prometheus"
+            "uid": "${datasource}"
           },
           "expr": "plc_cinta_corriente_amperios{maquina=\"$maquina\"}",
           "legendFormat": "Corriente",

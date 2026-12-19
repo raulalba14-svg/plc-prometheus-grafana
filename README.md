@@ -66,6 +66,34 @@ docker compose down            # apaga todo
 | Métricas del exporter | http://localhost:8000/metrics |
 | PLC (Modbus TCP) | `localhost:5020` |
 
+## Despliegue en la nube
+
+```
+Northflank (Londres, plan gratuito, 24/7)                       Grafana Cloud (Irlanda)
+plc-sim ──Modbus TCP privado──▶ pasarela (exporter + Alloy) ──remote_write──▶ Prometheus → Grafana
+```
+
+En la nube hay dos servicios: `plc-sim` (`plc-sim/Dockerfile`) y `pasarela`
+(`gateway/Dockerfile`), que junta exporter y Alloy en un solo contenedor porque
+el plan gratuito permite dos servicios. En planta real también suele ser así:
+el PLC por un lado y el equipo pasarela por otro. El puerto Modbus 5020 es
+privado, solo la pasarela llega al PLC, y Alloy hace *push* hacia fuera sin
+abrir ningún puerto, como cuando la planta está detrás de un firewall. Cada
+push a `main` reconstruye y redespliega los dos servicios.
+
+Variables que necesita la pasarela:
+
+| Variable | Qué es |
+|---|---|
+| `PLC_HOST` / `PLC_PORT` | Dirección del PLC en la red privada |
+| `MAQUINA` | Etiqueta de máquina (`cinta_01`) |
+| `GRAFANA_CLOUD_PROM_URL` | URL de `remote_write` del Prometheus de Grafana Cloud |
+| `GRAFANA_CLOUD_PROM_USER` | ID de la instancia de Prometheus |
+| `GRAFANA_CLOUD_TOKEN` | Token con permiso `metrics:write` |
+
+Las credenciales van como variables secretas en la plataforma, nunca en el
+repositorio (en local, en `.env`; ver `.env.example`).
+
 ## Métricas publicadas
 
 ```
@@ -80,6 +108,6 @@ plc_cinta_codigo_fallo
 
 ## Próximos pasos
 
-- Despliegue en la nube (máquina virtual gratuita + Grafana Cloud) con enlace público.
+- Enlace público de solo lectura al panel.
 - Alertas: temperatura del motor en tendencia ascendente antes del disparo del térmico.
 - Varias máquinas con el mismo exporter (la etiqueta `maquina` ya lo permite).
